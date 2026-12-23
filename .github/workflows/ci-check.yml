@@ -1,0 +1,85 @@
+name: NaRa Flow v3.0 — CI Quality Gate
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+
+jobs:
+  quality-gate:
+    name: Security, Syntax Lint & Clean Code Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repositori
+        uses: actions/checkout@v4
+
+      - name: Pastikan File .env Tidak Ikut Ter-commit
+        run: |
+          if [ -f ".env" ]; then
+            echo "::error::File sensitif .env terdeteksi di dalam repositori! Hapus segera dari indeks Git."
+            exit 1
+          fi
+          echo "Aman: Tidak ada file .env yang ter-commit."
+
+      - name: Setup PHP 8.2 (untuk proyek berbasis PHP)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Pemeriksaan Sintaks PHP (php -l)
+        run: |
+          mapfile -t php_files < <(find . -type f -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*")
+          if [ "${#php_files[@]}" -eq 0 ]; then
+            echo "Info: Tidak ditemukan file .php (mode blueprint atau non-PHP). Lewati php -l."
+            exit 0
+          fi
+
+          has_error=0
+          for file in "${php_files[@]}"; do
+            if ! php -l "$file"; then
+              has_error=1
+            fi
+          done
+
+          if [ "$has_error" -ne 0 ]; then
+            echo "::error::Pemeriksaan sintaks PHP gagal pada satu atau lebih file."
+            exit 1
+          fi
+          echo "Sukses: Seluruh (${#php_files[@]}) file PHP lolos pemeriksaan php -l."
+
+      - name: Deteksi Sisa Fungsi Debug pada Kode Aplikasi
+        run: |
+          has_debug=0
+          scan_dirs=()
+          for dir in app views public src resources; do
+            if [ -d "$dir" ]; then
+              scan_dirs+=("$dir")
+            fi
+          done
+
+          if [ "${#scan_dirs[@]}" -eq 0 ]; then
+            echo "Info: Direktori kode aplikasi belum ada (mode blueprint). Lewati scan fungsi debug."
+            exit 0
+          fi
+
+          if grep -rnE "\b(var_dump|print_r|dd)\s*\(" "${scan_dirs[@]}" --include="*.php" 2>/dev/null; then
+            echo "::error::Ditemukan sisa fungsi debug PHP (var_dump / print_r / dd) pada kode aplikasi!"
+            has_debug=1
+          fi
+
+          if grep -rnE "\bconsole\.log\s*\(" "${scan_dirs[@]}" --include="*.js" --include="*.php" --include="*.html" 2>/dev/null; then
+            echo "::error::Ditemukan sisa console.log pada kode antarmuka!"
+            has_debug=1
+          fi
+
+          if [ "$has_debug" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Aman: Tidak ditemukan sisa fungsi debug pada direktori kode aplikasi."

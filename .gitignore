@@ -1,0 +1,50 @@
+# Lingkungan & Konfigurasi Sensitif (DILARANG DI-COMMIT)
+.env
+.env.*
+!.env.example
+
+# File Database Lokal & Log Runtime
+*.sqlite
+*.sqlite3
+*.db
+*.log
+/tmp/
+/temp/
+/cache/
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/data/*
+!/storage/data/.gitkeep
+
+# Dependensi & Artefak Build
+/vendor/
+/node_modules/
+/dist/
+/build/
+
+# Unggahan Runtime Pengguna
+/public/uploads/produk/*
+!/public/uploads/produk/.gitkeep
+/public/uploads/bukti/*
+!/public/uploads/bukti/.gitkeep
+/public/images/uploads/*
+!/public/images/uploads/.gitkeep
+
+# File Sistem Operasi
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+
+# Editor & IDE
+/.vscode/
+/.idea/
+/.fleet/
+*.swp
+*.swo
+*.sublime-workspace

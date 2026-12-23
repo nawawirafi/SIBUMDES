@@ -5,6 +5,12 @@ Seluruh perubahan penting pada proyek **SIBUMDES Kabupaten Polewali Mandar** did
 Format dokumen ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/),
 dan penomoran versi mematuhi [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.1] - 2026-12-24
+
+### Added
+- Auto-bootstrap skema & data awal otomatis (`app/Core/SqliteBootstrap.php`) untuk mode pratinjau instan lokal (`DB_CONNECTION=sqlite`) tanpa mengubah migrasi MySQL/MariaDB.
+- Skrip peluncur cepat Windows (`jalankan-lokal.bat`) untuk kemudahan menjalankan server lokal siap pakai.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

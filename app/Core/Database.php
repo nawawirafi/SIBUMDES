@@ -41,6 +41,7 @@ final class Database
                 self::$pdo = new PDO('sqlite:' . $dbPath, null, null, $options);
                 self::$pdo->exec('PRAGMA foreign_keys = ON;');
                 self::$pdo->exec('PRAGMA busy_timeout = 5000;');
+                SqliteBootstrap::ensureInitialized(self::$pdo);
             } else {
                 $host = Env::get('DB_HOST', '127.0.0.1');
                 $port = Env::get('DB_PORT', '3306');

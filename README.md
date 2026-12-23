@@ -83,6 +83,8 @@ SIBUMDES/
    ```bash
    php -S localhost:8000 -t public
    ```
+   *(Atau di Windows cukup klik dua kali **`jalankan-lokal.bat`**. Jika belum menjalankan server MySQL lokal, Anda juga dapat mengubah `DB_CONNECTION=sqlite` pada file `.env` — sistem akan menginisialisasi skema dan data awal Polewali Mandar secara otomatis!)*
+
    Buka `http://localhost:8000` di peramban Anda.
 
 ---
